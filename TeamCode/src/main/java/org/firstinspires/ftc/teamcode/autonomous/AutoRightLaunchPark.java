@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.autonomous;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Actuators;
 import org.firstinspires.ftc.teamcode.Sensors;
+import org.firstinspires.ftc.teamcode.ShooterPIDFConfig;
 
 @Autonomous(name = "Right Launch Park")
 public class AutoRightLaunchPark extends LinearOpMode {
@@ -28,23 +31,24 @@ public class AutoRightLaunchPark extends LinearOpMode {
             while (opModeIsActive()) {
                 //do things here
 
-                shooter(1500);
-                sleep(2000);
-
-                intake(1);
-                sleep(2000);
-
-                shooter(0);
-                intake(0);
-
-                strafeLeft(0.5);
+                incrementShootFour(2000, 125, 600);
+//                rapidFire(2500, 2500);
                 sleep(1500);
-
+                strafeLeft(0.45);
+                sleep(2000);
+                stopMoving();
+                sleep(1000);
+                turnleft(1);
+                sleep(400);
+                turnleft(0);
                 driveForward(0.5);
                 sleep(2250);
 
+                stopMoving();
+                sleep(1000);
+
                 strafeLeft(0.5);
-                sleep(900);
+                sleep(800);
 
                 stopMoving();
 
@@ -59,7 +63,12 @@ public class AutoRightLaunchPark extends LinearOpMode {
         actuator.leftBack(speed);
         actuator.rightBack(speed);
     }
-
+    public void turnleft(double speed) {
+        actuator.leftFront(-speed);
+        actuator.rightFront(speed);
+        actuator.leftBack(-speed);
+        actuator.rightBack(speed);
+    }
     public void driveBackward(double speed) {
         actuator.leftFront(-speed);
         actuator.rightFront(-speed);
@@ -105,7 +114,50 @@ public class AutoRightLaunchPark extends LinearOpMode {
     public void intake(double speed) {
             actuator.intake(speed);
     }
-    public void shooter(double speed) {
-        actuator.activeShooter(speed);
+    public void shooter(boolean active) {
+        // Read the PIDF settings from FTC Dashboard.
+        actuator.updateShooterPIDF();
+        if (active) {
+            actuator.activeShooter.setVelocity(ShooterPIDFConfig.TARGET_VELOCITY + 50);
+        } else if (!active) {
+            actuator.activeShooter(0);
+        }
+    }
+    public void rapidFire(int sleepBefore, int sleepDuring) {
+        shooter(true);
+        sleep(sleepBefore);
+        intake(1);
+
+        intake(0);
+        sleep(50);
+        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        shooter(false);
+    }
+    public void incrementShootFour(int sleepBefore, int sleepDuring, int sleepAfter) {
+        shooter(true);
+        sleep(sleepBefore);
+        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        sleep(sleepAfter);
+
+        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        sleep(sleepAfter);
+
+        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        sleep(sleepAfter);
+
+        intake(1);
+        sleep(sleepDuring);
+        sleep(sleepAfter);
+        intake(0);
+        shooter(false);
+
     }
 }

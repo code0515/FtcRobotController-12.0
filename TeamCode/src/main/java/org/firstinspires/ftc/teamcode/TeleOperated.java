@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,21 +11,17 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 @TeleOp(name = "TeleOperated")
 public class TeleOperated extends LinearOpMode {
-    //    boolean intakeInKey = gamepad2.a;
-//    boolean intakeOutKey = gamepad2.b;
-
-//    boolean gateServoOpen = gamepad2.left_bumper;
-//    boolean resetHeading = gamepad1.start;
-//    boolean shooter = gamepad2.y;
 
     double reset_angle = 0;
     Actuators actuator = new Actuators();
     Sensors sensor = new Sensors();
     boolean cd = true;
     double turretPosition;
+    double rampPower = 0;
 
     @Override
     public void runOpMode() {
+
         actuator.init(hardwareMap);
         sensor.init(hardwareMap);
 
@@ -36,12 +33,14 @@ public class TeleOperated extends LinearOpMode {
         if (opModeIsActive()) {
             while (opModeIsActive()) {
                 //do things here
+//                actuator.limelightActivation();
                 drive();
                 resetAngle();
                 intake();
                 activeShooter();
+//                limelight();
                 gateServo();
-//                turret();
+                turret();
                 ramp();
                 telemetry.update();
             }
@@ -57,10 +56,20 @@ public class TeleOperated extends LinearOpMode {
             }
     }
     private void ramp() {
-        if (gamepad1.dpad_down) {
-            actuator.rampServo(1);
+        telemetry.addData("RampPosition: ", rampPower);
+
+        if (gamepad2.dpad_down) {
+            rampPower = 1;
+            actuator.rampServo(rampPower);
+        } else if (gamepad2.dpad_up) {
+
+            rampPower = -1;
+            actuator.rampServo(rampPower);
+
         } else {
-            actuator.rampServo(0);
+            rampPower = 0;
+            actuator.rampServo(rampPower);
+
         }
     }
     public void drive() {
@@ -154,6 +163,7 @@ public class TeleOperated extends LinearOpMode {
         }
     }
 
+
     public void activeShooter() {
 
         // Read the PIDF settings from FTC Dashboard.
@@ -165,7 +175,7 @@ public class TeleOperated extends LinearOpMode {
                 : 0;
 
         actuator.activeShooter(targetVelocity);
-
+//        actuator.secondShooter(targetVelocity);
         // Measure the actual encoder velocity.
         double actualVelocity =
                 actuator.activeShooter.getVelocity();
@@ -173,13 +183,15 @@ public class TeleOperated extends LinearOpMode {
         double velocityError = targetVelocity - actualVelocity;
 
         // Send values to FTC Dashboard for graphing.
+        FtcDashboard dashboard = FtcDashboard.getInstance();
         TelemetryPacket packet = new TelemetryPacket();
+
+
 
         packet.put("Target Velocity", targetVelocity);
         packet.put("Actual Velocity", actualVelocity);
         packet.put("Velocity Error", velocityError);
-
-        FtcDashboard.getInstance().sendTelemetryPacket(packet);
+        dashboard.sendTelemetryPacket(packet);
 
         // Also show useful information on Driver Station.
         telemetry.addData("Shooter Target", targetVelocity);
@@ -195,21 +207,56 @@ public class TeleOperated extends LinearOpMode {
 
     }
 
-//    public void turret() {
+
+//    public void limelight() {
+//        actuator.limelightActivation();
+//        LLResult result = actuator.limelight.getLatestResult();
+//        if (result != null && result.isValid()) {
+//            double tx = result.getTx(); // How far left or right the target is (degrees)
+//            double ty = result.getTy(); // How far up or down the target is (degrees)
+//            double ta = result.getTa(); // How big the target looks (0%-100% of the image)
+//
+//            telemetry.addData("Target X", tx);
+//            telemetry.addData("Target Y", ty);
+//            telemetry.addData("Target Area", ta);
+//
+//        } else {
+//            telemetry.addData("Limelight", "No Targets");
+//        }
+//// need to decide which method of getting offset gives better/more accurate data to correct the turret
+//        List<LLResultTypes.DetectorResult> detections = result.getDetectorResults();
+//        for (LLResultTypes.DetectorResult detection : detections) {
+//            String className = detection.getClassName(); // What was detected
+//            double x = detection.getTargetXDegrees(); // Where it is (left-right)
+//            double y = detection.getTargetYDegrees(); // Where it is (up-down)
+//            telemetry.addData(className, "at (" + x + ", " + y + ") degrees");
+//
+//        }
+//    }
+    public void turret() {
+        if (gamepad2.dpad_left) {
+            actuator.turret(600, true);
+        }
+        else if (gamepad2.dpad_right) {
+            actuator.turret(600, false);
+        } else {
+            actuator.turretVelo(0);
+        }
+
 //        turretPosition = Math.min(Math.max(turretPosition, -214), 214);
-//        if (gamepad1.dpad_right) {
+//        if (x < -5) { // this should make it correct itself by moving right
+//
 //            turretPosition = turretPosition + 1;
 //            actuator.turret.setTargetPosition((int) turretPosition);
 //                actuator.turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        } else if (gamepad1.dpad_left) {
+//        } else if (x > 5) { // this should make it correct itself by moving left
 //            turretPosition = turretPosition - 1;
 //            actuator.turret.setTargetPosition((int) turretPosition);
 //            actuator.turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 //        }
-//    }
-//        actuator.turret.setPower(1);
-//        telemetry.addData("turret position",turretPosition);
+
+//        telemetry.addData("turret position",);
 //        telemetry.update();
-//    }
+    }
 
 }

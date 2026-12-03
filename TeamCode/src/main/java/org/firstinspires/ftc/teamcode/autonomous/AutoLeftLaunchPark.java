@@ -5,6 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Actuators;
 import org.firstinspires.ftc.teamcode.Sensors;
+import org.firstinspires.ftc.teamcode.ShooterPIDFConfig;
+import org.firstinspires.ftc.teamcode.TeleOperated;
 
 @Autonomous(name = "Left Launch Park")
 public class AutoLeftLaunchPark extends LinearOpMode {
@@ -28,13 +30,13 @@ public class AutoLeftLaunchPark extends LinearOpMode {
             while (opModeIsActive()) {
                 //do things here
                 sleep(10000);
-                shooter(1500);
+                incrementShootFour(2000, 100, 500);
+//                rapidFire(2500,2500);
                 sleep(2000);
 
-                intake(1);
-                sleep(2000);
 
-                shooter(0);
+
+                shooter(false);
                 intake(0);
 
                 driveForward(0.3);
@@ -103,7 +105,46 @@ public class AutoLeftLaunchPark extends LinearOpMode {
     public void intake(double speed) {
             actuator.intake(speed);
     }
-    public void shooter(double speed) {
-        actuator.activeShooter(speed);
+    public void shooter(boolean active) {
+        // Read the PIDF settings from FTC Dashboard.
+        actuator.updateShooterPIDF();
+        if (active) {
+            actuator.activeShooter.setVelocity(ShooterPIDFConfig.TARGET_VELOCITY + 100);
+        } else if (!active) {
+            actuator.activeShooter(0);
+        }
+    }
+    public void rapidFire(int sleepBefore, int sleepDuring) {
+        shooter(true);
+        sleep(sleepBefore);
+        intake(1);
+
+//        intake(0);
+//        sleep(50);
+//        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        shooter(false);
+    }
+    public void incrementShootFour(int sleepBefore, int sleepDuring, int sleepAfter) {
+        shooter(true);
+        sleep(sleepBefore);
+        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        sleep(sleepAfter);
+        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        sleep(sleepAfter);
+        intake(1);
+        sleep(sleepDuring);
+        intake(0);
+        sleep(sleepAfter);
+        intake(1);
+        sleep(sleepDuring);
+        sleep(1000);
+        intake(0);
+        shooter(false);
     }
 }

@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Actuators;
 import org.firstinspires.ftc.teamcode.Sensors;
+import org.firstinspires.ftc.teamcode.TeleOperated;
 
 @Autonomous(name = "Left Park Only")
 public class AutoLeftParkOnly extends LinearOpMode {
@@ -27,6 +28,7 @@ public class AutoLeftParkOnly extends LinearOpMode {
         if (opModeIsActive()) {
             while (opModeIsActive()) {
                 //do things here
+                sleep(19500);
                 driveForward(0.3);
                 sleep(1000);
                 stopMoving();
