@@ -28,7 +28,7 @@ public class TeleOperated extends LinearOpMode {
 
         turretTracker = new TurretTracker(actuator);
         turretTracker.init();
-        telemetry.addLine("Turret must be centered before INIT. Auto aim defaults OFF.");
+        telemetry.addLine("Turret must be centered before INIT. Auto aim enabled after START.");
         telemetry.update();
 
         try {
