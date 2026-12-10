@@ -34,7 +34,7 @@ public class AutoRight extends LinearOpMode {
         //Separate your paths by action (linearSlide movements, intake movements, servo movements, etc.)
         Action goPark = drive.actionBuilder(new Pose2d(60, -11.5, Math.toRadians(180) ))
                 .strafeToLinearHeading(new Vector2d(47, -54), Math.toRadians(180))
-                .strafeToLinearHeading(new Vector2d(-21, -58), Math.toRadians(180))
+                .strafeToLinearHeading(new Vector2d(-21, -60), Math.toRadians(180))
                 .build();
 
 	    //TODO: Your trajectory 2 starting pose must match where the end of your trajectory 1 should be
