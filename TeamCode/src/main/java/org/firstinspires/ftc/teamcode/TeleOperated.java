@@ -17,7 +17,7 @@ public class TeleOperated extends LinearOpMode {
     Actuators actuator = new Actuators();
     Sensors sensor = new Sensors();
     boolean cd = true;
-    double turretPosition;
+    private TurretTracker turretTracker;
     double rampPower = 0;
 
     @Override
@@ -26,12 +26,13 @@ public class TeleOperated extends LinearOpMode {
         actuator.init(hardwareMap);
         sensor.init(hardwareMap);
 
-        actuator.turret.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        actuator.turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        turretTracker = new TurretTracker(actuator);
+        turretTracker.init();
+        telemetry.addLine("Turret must be centered before INIT. Auto aim defaults OFF.");
+        telemetry.update();
 
-        waitForStart();
-
-        if (opModeIsActive()) {
+        try {
+            waitForStart();
             while (opModeIsActive()) {
                 //do things here
 //                actuator.limelightActivation();
@@ -45,6 +46,8 @@ public class TeleOperated extends LinearOpMode {
                 ramp();
                 telemetry.update();
             }
+        } finally {
+            turretTracker.stop();
         }
     }
 
@@ -238,29 +241,6 @@ public class TeleOperated extends LinearOpMode {
 //        }
 //    }
     public void turret() {
-        if (gamepad2.dpad_left) {
-            actuator.turret(600, true);
-        }
-        else if (gamepad2.dpad_right) {
-            actuator.turret(600, false);
-        } else {
-            actuator.turretVelo(0);
-        }
-
-//        turretPosition = Math.min(Math.max(turretPosition, -214), 214);
-//        if (x < -5) { // this should make it correct itself by moving right
-//
-//            turretPosition = turretPosition + 1;
-//            actuator.turret.setTargetPosition((int) turretPosition);
-//                actuator.turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        } else if (x > 5) { // this should make it correct itself by moving left
-//            turretPosition = turretPosition - 1;
-//            actuator.turret.setTargetPosition((int) turretPosition);
-//            actuator.turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        }
-
-//        telemetry.addData("turret position",);
-//        telemetry.update();
+        turretTracker.update(gamepad2.dpad_left, gamepad2.dpad_right, telemetry);
     }
-
 }
