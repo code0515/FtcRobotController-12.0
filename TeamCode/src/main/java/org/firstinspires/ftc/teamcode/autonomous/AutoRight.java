@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Actuators;
+import org.firstinspires.ftc.teamcode.ShooterPIDFConfig;
 import org.firstinspires.ftc.teamcode.roadrunner.MecanumDrive;
 
 @Autonomous
@@ -58,14 +59,34 @@ public class AutoRight extends LinearOpMode {
         if (opModeIsActive() && !isStopRequested()) {
             //Run your trajectory here when the code starts
 
-            //turn launch motor on
-            //turn on intake
-            //launch the balls
+            // Apply the tuned PIDF coefficients and spin up both shooter motors.
+            actuator.updateShooterPIDF();
+            actuator.intake(0);
+            actuator.activeShooter(ShooterPIDFConfig.TARGET_VELOCITY + 50);
 
-            //turn launch motor off
-            //turn intake off
+            try {
+                // Give the flywheels time to reach their target velocity.
+                sleep(2000);
 
-            Actions.runBlocking(new SequentialAction(goPark));
+                // Feed the four preloaded balls individually.
+                for (int ball = 0; ball < 4 && opModeIsActive(); ball++) {
+                    actuator.intake(1);
+                    sleep(125);
+                    actuator.intake(0);
+
+                    // Allow the flywheels to recover before the next ball.
+                    sleep(600);
+                }
+            } finally {
+                // Stop both shooter motors and the intake, even if Auto is stopped.
+                actuator.intake(0);
+                actuator.activeShooter(0);
+            }
+
+            // Follow the original parking trajectory only if Auto is still active.
+            if (opModeIsActive() && !isStopRequested()) {
+                Actions.runBlocking(new SequentialAction(goPark));
+            }
             //...
             //...
 
