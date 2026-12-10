@@ -354,6 +354,8 @@ public final class MecanumDrive {
 
             // only draw when active; only one drive action should be active at a time
             Canvas c = p.fieldOverlay();
+            // Draw the BIOBUZZ field before trajectory and robot overlays.
+            c.drawImage("/images/biobuzz.png", 0, 0, 144, 144);
             drawPoseHistory(c);
 
             c.setStroke("#4CAF50");
@@ -435,6 +437,8 @@ public final class MecanumDrive {
             rightFront.setPower(feedforward.compute(wheelVels.rightFront) / voltage);
 
             Canvas c = p.fieldOverlay();
+            // Draw the BIOBUZZ field before trajectory and robot overlays.
+            c.drawImage("/images/biobuzz.png", 0, 0, 144, 144);
             drawPoseHistory(c);
 
             c.setStroke("#4CAF50");
