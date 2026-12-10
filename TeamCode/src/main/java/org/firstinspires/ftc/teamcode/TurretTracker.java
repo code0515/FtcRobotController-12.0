@@ -67,7 +67,7 @@ public class TurretTracker {
         if (!validConfig) {
             state = "Invalid config";
         } else {
-            double limit = Math.min(300, TurretConfig.MAX_VELOCITY);
+            double limit = Math.min(900, TurretConfig.MAX_VELOCITY);
             if (selected != null) target = tx + TurretConfig.AIM_OFFSET;
             if (left || right) {
                 state = "Manual";
@@ -86,8 +86,8 @@ public class TurretTracker {
                 }
             }
             // Slow near travel boundaries and prohibit outward movement at the limit.
-            if (velocity > 0) velocity = Math.min(velocity, Math.max(0, (max-angle)*ticksPerDegree*2));
-            if (velocity < 0) velocity = Math.max(velocity, -Math.max(0, (angle-min)*ticksPerDegree*2));
+            if (velocity > 0) velocity = Math.min(velocity, Math.max(0, (max-angle)*ticksPerDegree*4));
+            if (velocity < 0) velocity = Math.max(velocity, -Math.max(0, (angle-min)*ticksPerDegree*4));
         }
         actuator.turret.setVelocity(validConfig ? velocity * sign : 0);
         telemetry.addData("Auto Aim Enabled", TurretConfig.AUTO_ENABLED);
