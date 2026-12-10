@@ -10,9 +10,9 @@ public class TurretConfig {
     public static volatile double GEAR_RATIO = 3.0;
     // Positive camera tx means right. Change to -1 if positive encoder is left.
     public static volatile int RIGHT_ENCODER_SIGN = -1;
-    public static volatile double MIN_ANGLE = -60;
-    public static volatile double MAX_ANGLE = 60;
-    public static volatile double AIM_OFFSET = 0;
+    public static volatile double MIN_ANGLE = -50;
+    public static volatile double MAX_ANGLE = 50;
+    public static volatile double AIM_OFFSET = 5.0; //adjust this as needed
     public static volatile double ANGLE_TOLERANCE = 1.5;
     // Velocity command in ticks/sec per degree of position error.
     public static volatile double KP = 60;
