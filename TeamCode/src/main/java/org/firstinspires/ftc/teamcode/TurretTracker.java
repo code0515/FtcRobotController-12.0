@@ -90,6 +90,21 @@ public class TurretTracker {
             if (velocity < 0) velocity = Math.max(velocity, -Math.max(0, (angle-min)*ticksPerDegree*2));
         }
         actuator.turret.setVelocity(validConfig ? velocity * sign : 0);
+        telemetry.addData("Auto Aim Enabled", TurretConfig.AUTO_ENABLED);
+        telemetry.addData("Turret Gear Ratio", TurretConfig.GEAR_RATIO);
+        telemetry.addData("Turret Direction Sign", sign);
+        telemetry.addData("Limelight Result", result == null ? "NULL" : result.isValid() ? "VALID" : "INVALID");
+        telemetry.addData("Limelight Age (ms)", result == null ? -1 : result.getStaleness());
+        if (result != null) {
+            StringBuilder ids = new StringBuilder();
+            for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                ids.append(tag.getFiducialId()).append(" ");
+            }
+            telemetry.addData("Visible Tag IDs", ids.toString());
+        }
+        telemetry.addData("Turret Tag TX", tx);
+        telemetry.addData("Turret Motor Command", validConfig ? velocity * sign : 0);
+        telemetry.addData("Turret Motor Velocity", actuator.turret.getVelocity());
         telemetry.addData("Turret State", state);
         telemetry.addData("Turret Tag", lockedId);
         telemetry.addData("Turret Encoder", ticks);
