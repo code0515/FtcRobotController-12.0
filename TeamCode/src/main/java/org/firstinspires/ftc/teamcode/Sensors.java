@@ -24,7 +24,7 @@ public class Sensors {
     public void init(HardwareMap hwMap) {
         //TODO: Put sensor hardware here, don't forget to rename deviceNames to match yours
         //TODO: If using the IMU
-        imu = hwMap.get(IMU.class, "imu"); // 12C port 0 control
+        imu = hwMap.get(IMU.class, "imu"); // 12C port 1 control
         RevHubOrientationOnRobot RevOrientation =
                 new RevHubOrientationOnRobot(RevHubOrientationOnRobot.
                         LogoFacingDirection.UP,

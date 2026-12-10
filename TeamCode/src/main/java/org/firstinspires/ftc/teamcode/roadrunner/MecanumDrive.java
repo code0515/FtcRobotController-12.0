@@ -63,15 +63,21 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
         // drive model parameters
-        public double inPerTick = 1;
-        public double lateralInPerTick = inPerTick;
-        public double trackWidthTicks = 0;
-
+        public double inPerTick = 0.00298099614;
+        public double lateralInPerTick = 0.0022566819772361964;
+        public double trackWidthTicks = 4587;
+//#1 Ti = -5410 Tf = 14482.0  net = 19892
+//#2 Ti = 49403.0 Tf = 69379.0 net = 19976
+        //#3 Ti = 96540.0   tf = 116698.0 net = 20158
+        //#4 Ti = 130132.0 Tf = 150616.0 net = 20484
+        // avg net = 20127.5 ticks/60 in = 0.00298099614 in/tick
         // feedforward parameters (in tick units)
-        public double kS = 0;
-        public double kV = 0;
-        public double kA = 0;
-
+        public double kS = 1.5580786414688963;
+        //1.5580786414688963
+        public double kV = 0.00037482481580453536;
+        //0.00037482481580453536
+        public double kA = 0.0001;
+//0.001
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
         public double minProfileAccel = -30;
@@ -82,9 +88,9 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 0.0;
-        public double lateralGain = 0.0;
-        public double headingGain = 0.0; // shared with turn
+        public double axialGain = 8.0 ;
+        public double lateralGain = 4.0;
+        public double headingGain = 4.0; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
@@ -226,10 +232,10 @@ public final class MecanumDrive {
         // TODO: make sure your config has motors with these names (or change them)
         //   see https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html
 
-        rightBack = hardwareMap.get(DcMotorEx.class, "rightBackDrive");
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFrontDrive");
-        leftBack = hardwareMap.get(DcMotorEx.class, "leftBackDrive");
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFrontDrive");
+        rightBack = hardwareMap.get(DcMotorEx.class, "backRight");
+        leftFront = hardwareMap.get(DcMotorEx.class, "frontLeft");
+        leftBack = hardwareMap.get(DcMotorEx.class, "backLeft");
+        rightFront = hardwareMap.get(DcMotorEx.class, "frontRight");
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

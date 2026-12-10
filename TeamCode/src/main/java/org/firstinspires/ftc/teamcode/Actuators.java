@@ -35,8 +35,8 @@ public class Actuators {
 
 
     public void init(HardwareMap hwMap) {
-//        limelight = hwMap.get(Limelight3A.class, "limelight");
-//        limelight.setPollRateHz(100); // This sets how often we ask Limelight for data (100 times per second)
+        limelight = hwMap.get(Limelight3A.class, "limelight");
+        limelight.setPollRateHz(100); // This sets how often we ask Limelight for data (100 times per second)
 //        limelight.start();// This tells Limelight to start looking!
 
         // TODO: Put motor hardware here, don't forget to rename deviceNames to match yours
