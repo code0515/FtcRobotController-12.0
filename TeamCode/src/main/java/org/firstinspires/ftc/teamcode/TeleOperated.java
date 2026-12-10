@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
@@ -10,8 +9,11 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
-@TeleOp(name = "TeleOperated")
-public class TeleOperated extends LinearOpMode {
+public abstract class TeleOperated extends LinearOpMode {
+
+    protected abstract boolean isRedAlliance();
+    private boolean autoAimRequested = true;
+    private boolean previousBack = false;
 
     double reset_angle = 0;
     Actuators actuator = new Actuators();
@@ -26,13 +28,15 @@ public class TeleOperated extends LinearOpMode {
         actuator.init(hardwareMap);
         sensor.init(hardwareMap);
 
-        turretTracker = new TurretTracker(actuator);
+        turretTracker = new TurretTracker(actuator, isRedAlliance());
         turretTracker.init();
-        telemetry.addLine("Turret must be centered before INIT. Auto aim enabled after START.");
+        telemetry.addData("Alliance", isRedAlliance() ? "RED" : "BLUE");
+        telemetry.addLine("Center turret before INIT. Gamepad 2 BACK toggles auto aim.");
         telemetry.update();
 
         try {
             waitForStart();
+            previousBack = gamepad2.back;
             while (opModeIsActive()) {
                 //do things here
 //                actuator.limelightActivation();
@@ -241,6 +245,10 @@ public class TeleOperated extends LinearOpMode {
 //        }
 //    }
     public void turret() {
-        turretTracker.update(gamepad2.dpad_left, gamepad2.dpad_right, telemetry);
+        // Toggle only on a new press, not every loop while BACK is held.
+        boolean back = gamepad2.back;
+        if (back && !previousBack) autoAimRequested = !autoAimRequested;
+        previousBack = back;
+        turretTracker.update(gamepad2.dpad_left, gamepad2.dpad_right, autoAimRequested, telemetry);
     }
 }
