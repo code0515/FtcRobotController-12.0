@@ -40,6 +40,8 @@ public class LocalizationTest extends LinearOpMode {
                 telemetry.update();
 
                 TelemetryPacket packet = new TelemetryPacket();
+                // Draw the BIOBUZZ field before the robot overlay.
+                packet.fieldOverlay().drawImage("/images/biobuzz.png", 0, 0, 144, 144);
                 packet.fieldOverlay().setStroke("#3F51B5");
                 Drawing.drawRobot(packet.fieldOverlay(), pose);
                 FtcDashboard.getInstance().sendTelemetryPacket(packet);
@@ -67,6 +69,8 @@ public class LocalizationTest extends LinearOpMode {
                 telemetry.update();
 
                 TelemetryPacket packet = new TelemetryPacket();
+                // Draw the BIOBUZZ field before the robot overlay.
+                packet.fieldOverlay().drawImage("/images/biobuzz.png", 0, 0, 144, 144);
                 packet.fieldOverlay().setStroke("#3F51B5");
                 Drawing.drawRobot(packet.fieldOverlay(), pose);
                 FtcDashboard.getInstance().sendTelemetryPacket(packet);
