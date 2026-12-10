@@ -62,7 +62,7 @@ public class AutoLeft extends LinearOpMode {
             // Apply the tuned PIDF coefficients and spin up both shooter motors.
             actuator.updateShooterPIDF();
             actuator.intake(0);
-            actuator.activeShooter(ShooterPIDFConfig.TARGET_VELOCITY + 50);
+            actuator.activeShooter(ShooterPIDFConfig.TARGET_VELOCITY);
 
             try {
                 // Give the flywheels time to reach their target velocity.
