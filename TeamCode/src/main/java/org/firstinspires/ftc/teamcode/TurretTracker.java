@@ -13,9 +13,19 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public class TurretTracker {
     private final Actuators actuator;
     private int lockedId = -1;
+    private final int minTagId;
+    private final int maxTagId;
+    private final String alliance;
 
     public TurretTracker(Actuators actuator) {
+        this(actuator, true);
+    }
+
+    public TurretTracker(Actuators actuator, boolean redAlliance) {
         this.actuator = actuator;
+        minTagId = redAlliance ? 30 : 38;
+        maxTagId = redAlliance ? 37 : 45;
+        alliance = redAlliance ? "RED" : "BLUE";
     }
 
     public void init() {
@@ -30,6 +40,12 @@ public class TurretTracker {
     }
 
     public void update(boolean left, boolean right, Telemetry telemetry) {
+        update(left, right, true, telemetry);
+    }
+
+    public void update(boolean left, boolean right, boolean autoAimRequested, Telemetry telemetry) {
+        // The driver toggle never overrides the master configuration disable.
+        boolean autoEnabled = autoAimRequested && TurretConfig.AUTO_ENABLED;
         double ticksPerDegree = TurretConfig.MOTOR_TICKS_PER_REV * TurretConfig.GEAR_RATIO / 360.0;
         int sign = TurretConfig.RIGHT_ENCODER_SIGN;
         double min = Math.max(-179, TurretConfig.MIN_ANGLE);
@@ -41,11 +57,11 @@ public class TurretTracker {
         String state = "No target";
         LLResultTypes.FiducialResult selected = null;
         LLResult result = actuator.limelight.getLatestResult();
-        if (result != null && result.isValid()
+        if (autoEnabled && result != null && result.isValid()
                 && result.getStaleness() <= Math.min(250, TurretConfig.MAX_RESULT_AGE_MS)) {
             for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
                 int id = tag.getFiducialId();
-                if (id < 34 || id > 37 || !Double.isFinite(tag.getTargetXDegrees())) continue;
+                if (id < minTagId || id > maxTagId || !Double.isFinite(tag.getTargetXDegrees())) continue;
                 // Retain the previous target while visible; otherwise choose nearest center.
                 if (id == lockedId) {
                     selected = tag;
@@ -73,7 +89,7 @@ public class TurretTracker {
                 state = "Manual";
                 velocity = left == right ? 0 : (right ? 1 : -1)
                         * Math.min(limit, Math.abs(TurretConfig.MANUAL_VELOCITY));
-            } else if (!TurretConfig.AUTO_ENABLED) {
+            } else if (!autoEnabled) {
                 state = "Auto disabled";
             } else if (selected != null) {
                 if (target < min || target > max) {
@@ -90,7 +106,9 @@ public class TurretTracker {
             if (velocity < 0) velocity = Math.max(velocity, -Math.max(0, (angle-min)*ticksPerDegree*4));
         }
         actuator.turret.setVelocity(validConfig ? velocity * sign : 0);
-        telemetry.addData("Auto Aim Enabled", TurretConfig.AUTO_ENABLED);
+        telemetry.addData("Alliance", alliance);
+        telemetry.addData("Auto Aim Enabled", autoEnabled);
+        telemetry.addData("Auto Aim Toggle (BACK)", autoAimRequested ? "ON" : "OFF");
         telemetry.addData("Turret Gear Ratio", TurretConfig.GEAR_RATIO);
         telemetry.addData("Turret Direction Sign", sign);
         telemetry.addData("Limelight Result", result == null ? "NULL" : result.isValid() ? "VALID" : "INVALID");
@@ -111,6 +129,8 @@ public class TurretTracker {
         telemetry.addData("Turret Angle", angle);
         telemetry.addData("Turret Target", target);
         TelemetryPacket packet = new TelemetryPacket();
+        packet.put("Alliance", alliance);
+        packet.put("Auto Aim Enabled", autoEnabled);
         packet.put("Turret State", state);
         packet.put("Turret Tag", lockedId);
         packet.put("Turret Encoder", ticks);
