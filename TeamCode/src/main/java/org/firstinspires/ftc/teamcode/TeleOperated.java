@@ -8,6 +8,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @TeleOp(name = "TeleOperated")
 public class TeleOperated extends LinearOpMode {
@@ -165,46 +166,49 @@ public class TeleOperated extends LinearOpMode {
 
 
     public void activeShooter() {
-
-        // Read the PIDF settings from FTC Dashboard.
+        // Both motors drive the same flywheel system. Use shared gains and target.
         actuator.updateShooterPIDF();
-
-        // Y button enables the shooter.
-        double targetVelocity = gamepad2.y
-                ? ShooterPIDFConfig.TARGET_VELOCITY
-                : 0;
-
+        double targetVelocity = gamepad2.y ? ShooterPIDFConfig.TARGET_VELOCITY : 0;
         actuator.activeShooter(targetVelocity);
-//        actuator.secondShooter(targetVelocity);
-        // Measure the actual encoder velocity.
-        double actualVelocity =
-                actuator.activeShooter.getVelocity();
 
+        // Read each encoder and motor current separately. Similar speeds alone
+        // do not prove that the mechanically coupled motors share the load.
+        double actualVelocity = actuator.activeShooter.getVelocity();
+        double secondVelocity = actuator.secondShooter.getVelocity();
         double velocityError = targetVelocity - actualVelocity;
+        double secondError = targetVelocity - secondVelocity;
+        double current1 = actuator.activeShooter.getCurrent(CurrentUnit.AMPS);
+        double current2 = actuator.secondShooter.getCurrent(CurrentUnit.AMPS);
+        boolean shooterReady = targetVelocity > 0
+                && Math.abs(velocityError) <= ShooterPIDFConfig.VELOCITY_TOLERANCE
+                && Math.abs(secondError) <= ShooterPIDFConfig.VELOCITY_TOLERANCE;
 
-        // Send values to FTC Dashboard for graphing.
-        FtcDashboard dashboard = FtcDashboard.getInstance();
         TelemetryPacket packet = new TelemetryPacket();
-
-
-
         packet.put("Target Velocity", targetVelocity);
         packet.put("Actual Velocity", actualVelocity);
         packet.put("Velocity Error", velocityError);
-        dashboard.sendTelemetryPacket(packet);
+        packet.put("Motor 2 Velocity", secondVelocity);
+        packet.put("Motor 2 Error", secondError);
+        packet.put("Motor 1 Current (A)", current1);
+        packet.put("Motor 2 Current (A)", current2);
+        packet.put("Velocity Difference", actualVelocity - secondVelocity);
+        packet.put("LIVE DASHBOARD TARGET", ShooterPIDFConfig.TARGET_VELOCITY);
+        packet.put("Applied P", ShooterPIDFConfig.P);
+        packet.put("Applied I", ShooterPIDFConfig.I);
+        packet.put("Applied D", ShooterPIDFConfig.D);
+        packet.put("Applied F", ShooterPIDFConfig.F);
+        packet.put("Shooter Ready", shooterReady);
+        FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
-        // Also show useful information on Driver Station.
         telemetry.addData("Shooter Target", targetVelocity);
         telemetry.addData("Shooter Actual", actualVelocity);
         telemetry.addData("Shooter Error", velocityError);
+        telemetry.addData("Motor 2 Velocity", secondVelocity);
+        telemetry.addData("Motor 2 Error", secondError);
+        telemetry.addData("Motor 1 Current (A)", current1);
+        telemetry.addData("Motor 2 Current (A)", current2);
         telemetry.addData("LIVE DASHBOARD TARGET", ShooterPIDFConfig.TARGET_VELOCITY);
-
-        boolean shooterReady = targetVelocity > 0
-                && Math.abs(velocityError)
-                <= ShooterPIDFConfig.VELOCITY_TOLERANCE;
-
         telemetry.addData("Shooter Ready", shooterReady);
-
     }
 
 
