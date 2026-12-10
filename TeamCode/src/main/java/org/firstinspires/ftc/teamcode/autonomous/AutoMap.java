@@ -3,7 +3,6 @@
 
 package org.firstinspires.ftc.teamcode.autonomous;
 
-
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
@@ -35,7 +34,7 @@ public class AutoMap extends LinearOpMode {
         // Otherwise every reported coordinate will be offset.
         MecanumDrive drive = new MecanumDrive(hardwareMap,
                 //TODO: Change robot starting position here as necessary, currently origin
-                new Pose2d(60, -36, Math.toRadians(180) ) );
+                new Pose2d(60, -11.5, Math.toRadians(180) ) );
 
         waitForStart();
 
@@ -64,11 +63,11 @@ public class AutoMap extends LinearOpMode {
 
             // Draw the estimated pose on Dashboard's virtual field overlay.
             // Hide Dashboard's built-in season field and draw our shared field image.
-//            TelemetryPacket packet = new TelemetryPacket(false);
-//            packet.fieldOverlay().drawImage("/images/biobuzz.png", 0, 0, 144, 144);
-//            packet.fieldOverlay().setStroke("#3F51B5");
-//            Drawing.drawRobot(packet.fieldOverlay(), pose);
-//            FtcDashboard.getInstance().sendTelemetryPacket(packet);
+            TelemetryPacket packet = new TelemetryPacket(false);
+            packet.fieldOverlay().drawImage("/images/biobuzz.png", 0, 0, 144, 144);
+            packet.fieldOverlay().setStroke("#3F51B5");
+            Drawing.drawRobot(packet.fieldOverlay(), pose);
+            FtcDashboard.getInstance().sendTelemetryPacket(packet);
         }
     }
 }

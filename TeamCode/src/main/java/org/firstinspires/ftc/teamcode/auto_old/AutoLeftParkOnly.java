@@ -1,11 +1,10 @@
-package org.firstinspires.ftc.teamcode.autonomous;
+package org.firstinspires.ftc.teamcode.auto_old;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Actuators;
 import org.firstinspires.ftc.teamcode.Sensors;
-import org.firstinspires.ftc.teamcode.TeleOperated;
 
 @Autonomous(name = "Left Park Only")
 public class AutoLeftParkOnly extends LinearOpMode {
