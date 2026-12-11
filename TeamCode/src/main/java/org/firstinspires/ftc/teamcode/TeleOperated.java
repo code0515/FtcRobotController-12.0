@@ -81,10 +81,15 @@ public abstract class TeleOperated extends LinearOpMode {
         }
     }
     public void drive() {
-        double Protate = - gamepad1.right_stick_x;
-        double stick_x = - gamepad1.left_stick_x * Math.sqrt(Math.pow(1-Math.abs(Protate), 2) );
-        //Accounts for Protate when limiting magnitude to be less than 1
-        double stick_y = - gamepad1.left_stick_y * Math.sqrt(Math.pow(1-Math.abs(Protate), 2) );
+        // Keep translation independent of rotation until wheel normalization.
+        double Protate = -gamepad1.right_stick_x;
+        double stick_x = -gamepad1.left_stick_x;
+        double stick_y = -gamepad1.left_stick_y;
+
+        // Match 14825: full turning authority at rest, 80% at full translation.
+        double translationMagnitude = Math.min(1.0, Math.hypot(stick_x, stick_y));
+        double rotationScale = 1.0 - 0.20 * translationMagnitude;
+        Protate *= rotationScale;
         double theta = 0;
         double Px = 0;
         double Py = 0;
@@ -121,15 +126,23 @@ public abstract class TeleOperated extends LinearOpMode {
         telemetry.addData("Stick_X", stick_x);
         telemetry.addData("Stick_Y", stick_y);
         telemetry.addData("Magnitude",  Math.sqrt(Math.pow(stick_x, 2) + Math.pow(stick_y, 2)));
-        telemetry.addData("Motor Front Left", Py - Protate);
-        telemetry.addData("Motor Front Right", Px + Protate);
-        telemetry.addData("Motor Back Left", Px - Protate);
-        telemetry.addData("Motor Back Right", Py + Protate);
+        // Combine translation and rotation, then normalize all wheels together.
+        double lf = Py - Protate;
+        double lb = Px - Protate;
+        double rb = Py + Protate;
+        double rf = Px + Protate;
+        double max = Math.max(1.0, Math.max(Math.abs(lf),
+                Math.max(Math.abs(lb), Math.max(Math.abs(rb), Math.abs(rf)))));
 
-        actuator.leftFront((Py - Protate));
-        actuator.leftBack((Px - Protate));
-        actuator.rightBack((Py + Protate));
-        actuator.rightFront((Px + Protate));
+        telemetry.addData("Motor Front Left", lf / max);
+        telemetry.addData("Motor Front Right", rf / max);
+        telemetry.addData("Motor Back Left", lb / max);
+        telemetry.addData("Motor Back Right", rb / max);
+
+        actuator.leftFront(lf / max);
+        actuator.leftBack(lb / max);
+        actuator.rightBack(rb / max);
+        actuator.rightFront(rf / max);
     }
 
     public void resetAngle(){
