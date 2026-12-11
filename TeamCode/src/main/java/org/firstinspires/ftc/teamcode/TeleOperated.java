@@ -15,6 +15,9 @@ public abstract class TeleOperated extends LinearOpMode {
     private boolean autoAimRequested = true;
     private boolean previousBack = false;
 
+    // Set false in Android Studio to restore the original Control Hub IMU.
+    private static final boolean USE_PINPOINT_IMU = true;
+    private TeleOpHeading headingSource;
     double reset_angle = 0;
     Actuators actuator = new Actuators();
     Sensors sensor = new Sensors();
@@ -26,7 +29,7 @@ public abstract class TeleOperated extends LinearOpMode {
     public void runOpMode() {
 
         actuator.init(hardwareMap);
-        sensor.init(hardwareMap);
+        headingSource = new TeleOpHeading(hardwareMap, sensor, USE_PINPOINT_IMU);
 
         turretTracker = new TurretTracker(actuator, isRedAlliance());
         turretTracker.init();
@@ -40,6 +43,10 @@ public abstract class TeleOperated extends LinearOpMode {
             while (opModeIsActive()) {
                 //do things here
 //                actuator.limelightActivation();
+                headingSource.update();
+                telemetry.addData("Heading Source", headingSource.source());
+                telemetry.addData("Heading Status", headingSource.status());
+                telemetry.addData("Drive Mode", headingSource.isValid() ? "FIELD CENTRIC" : "ROBOT CENTRIC (fallback)");
                 drive();
                 resetAngle();
                 intake();
@@ -147,7 +154,7 @@ public abstract class TeleOperated extends LinearOpMode {
 
     public void resetAngle(){
         //press start to reset robot heading
-        if(gamepad1.start){
+        if(gamepad1.start && headingSource.isValid()){
             reset_angle = getHeading() + reset_angle;
         }
     }
@@ -156,7 +163,8 @@ public abstract class TeleOperated extends LinearOpMode {
 
         double heading;
         //Get heading from the IMU or the navX
-        heading = sensor.getHeading(AngleUnit.DEGREES); //Detecting yaw value from imu
+        if (!headingSource.isValid()) return 0.0; // Robot-centric fallback ignores field offset.
+        heading = headingSource.degrees();
 
         if(heading < -180) {
             heading = heading + 360;
