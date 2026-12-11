@@ -11,7 +11,15 @@ final class TeleOpHeading {
     private final boolean usePinpoint;
     private GoBildaPinpointDriver pinpoint;
     private boolean valid;
-    private boolean faultLatched;
+    private boolean initFailed;
+    private boolean fallback;
+    private long lastPollNs = Long.MIN_VALUE;
+    private long lastGoodNs = Long.MIN_VALUE;
+    private int badReads;
+    private int consecutiveGood;
+    private static final long POLL_NS = 20_000_000L;
+    private static final long TIMEOUT_NS = 250_000_000L;
+    private static final int RECOVERY_READS = 5;
     private double degrees;
     private String status = "Waiting for heading";
 
@@ -26,15 +34,22 @@ final class TeleOpHeading {
                 sensor.init(hardwareMap);
             }
         } catch (RuntimeException e) {
-            faultLatched = true;
+            initFailed = true;
+            fallback = true;
             status = "INIT failed: " + e.getClass().getSimpleName();
         }
     }
 
     void update() {
-        // Do not switch coordinate frames unexpectedly after a detected fault.
-        // Restart TeleOp to retry the selected sensor.
-        if (faultLatched) return;
+        if (initFailed) return;
+        long now = System.nanoTime();
+        // Check expiry even if a poll is not due. Never silently restore field mode.
+        if (lastGoodNs != Long.MIN_VALUE && now - lastGoodNs >= TIMEOUT_NS) {
+            fallback = true;
+            consecutiveGood = 0;
+        }
+        if (usePinpoint && lastPollNs != Long.MIN_VALUE && now - lastPollNs < POLL_NS) return;
+        lastPollNs = now;
         try {
             double raw;
             if (usePinpoint) {
@@ -54,8 +69,14 @@ final class TeleOpHeading {
                 fail("Non-finite heading");
                 return;
             }
-            // Normalize continuous Pinpoint yaw to the existing TeleOp convention.
+            long received = System.nanoTime();
+            if (lastGoodNs != Long.MIN_VALUE && received - lastGoodNs >= TIMEOUT_NS) {
+                fallback = true;
+                consecutiveGood = 0;
+            }
             degrees = AngleUnit.DEGREES.normalize(raw);
+            lastGoodNs = received;
+            consecutiveGood = Math.min(RECOVERY_READS, consecutiveGood + 1);
             valid = true;
         } catch (RuntimeException e) {
             fail("Read failed: " + e.getClass().getSimpleName());
@@ -63,12 +84,28 @@ final class TeleOpHeading {
     }
 
     private void fail(String reason) {
-        valid = false;
-        faultLatched = true;
-        status = reason + " (restart TeleOp to retry)";
+        badReads++;
+        consecutiveGood = 0;
+        status = reason;
+        // A brief error uses the last good heading, not a new coordinate frame.
+        if (!valid || ageMs() >= 250.0) fallback = true;
     }
 
-    boolean isValid() { return valid; }
+    boolean isValid() { return valid && !fallback && ageMs() < 250.0; }
+    boolean canRecover() {
+        return fallback && !initFailed && consecutiveGood >= RECOVERY_READS && ageMs() < 250.0;
+    }
+    boolean recover() {
+        if (!canRecover()) return false;
+        fallback = false;
+        return true;
+    }
+    int badReads() { return badReads; }
+    int consecutiveGood() { return consecutiveGood; }
+    double ageMs() {
+        return lastGoodNs == Long.MIN_VALUE ? Double.POSITIVE_INFINITY
+                : (System.nanoTime() - lastGoodNs) / 1_000_000.0;
+    }
     double degrees() { return degrees; }
     String source() { return usePinpoint ? "PINPOINT" : "CONTROL HUB"; }
     String status() { return status; }
