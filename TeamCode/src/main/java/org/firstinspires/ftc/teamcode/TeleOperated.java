@@ -18,6 +18,7 @@ public abstract class TeleOperated extends LinearOpMode {
     // Set false in Android Studio to restore the original Control Hub IMU.
     private static final boolean USE_PINPOINT_IMU = true;
     private TeleOpHeading headingSource;
+    private boolean previousHeadingStart;
     double reset_angle = 0;
     Actuators actuator = new Actuators();
     Sensors sensor = new Sensors();
@@ -40,15 +41,20 @@ public abstract class TeleOperated extends LinearOpMode {
         try {
             waitForStart();
             previousBack = gamepad2.back;
+            previousHeadingStart = gamepad1.start;
             while (opModeIsActive()) {
                 //do things here
 //                actuator.limelightActivation();
                 headingSource.update();
+                resetAngle();
                 telemetry.addData("Heading Source", headingSource.source());
+                telemetry.addData("Heading Bad Reads", headingSource.badReads());
+                telemetry.addData("Heading Consecutive Good", headingSource.consecutiveGood());
+                telemetry.addData("Heading Age (ms)", headingSource.ageMs());
+                if (headingSource.canRecover()) telemetry.addLine("Pinpoint recovered: press START to re-zero field heading");
                 telemetry.addData("Heading Status", headingSource.status());
                 telemetry.addData("Drive Mode", headingSource.isValid() ? "FIELD CENTRIC" : "ROBOT CENTRIC (fallback)");
                 drive();
-                resetAngle();
                 intake();
                 activeShooter();
 //                limelight();
@@ -153,10 +159,14 @@ public abstract class TeleOperated extends LinearOpMode {
     }
 
     public void resetAngle(){
-        //press start to reset robot heading
-        if(gamepad1.start && headingSource.isValid()){
-            reset_angle = getHeading() + reset_angle;
+        // A new START press restores recovered field mode and re-zeros heading.
+        boolean pressed = gamepad1.start;
+        if (pressed && !previousHeadingStart) {
+            if (headingSource.isValid() || headingSource.recover()) {
+                reset_angle = headingSource.degrees();
+            }
         }
+        previousHeadingStart = pressed;
     }
 
     public double getHeading(){
