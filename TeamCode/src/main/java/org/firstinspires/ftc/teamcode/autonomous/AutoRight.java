@@ -58,7 +58,7 @@ public class AutoRight extends LinearOpMode {
 
         if (opModeIsActive() && !isStopRequested()) {
             //Run your trajectory here when the code starts
-
+            sleep(5000);
             // Apply the tuned PIDF coefficients and spin up both shooter motors.
             actuator.updateShooterPIDF();
             actuator.intake(0);
@@ -71,11 +71,11 @@ public class AutoRight extends LinearOpMode {
                 // Feed the four preloaded balls individually.
                 for (int ball = 0; ball < 4 && opModeIsActive(); ball++) {
                     actuator.intake(1);
-                    sleep(125);
+                    sleep(400);
                     actuator.intake(0);
 
                     // Allow the flywheels to recover before the next ball.
-                    sleep(600);
+                    sleep(800);
                 }
             } finally {
                 // Stop both shooter motors and the intake, even if Auto is stopped.

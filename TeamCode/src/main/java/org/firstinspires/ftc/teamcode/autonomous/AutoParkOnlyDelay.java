@@ -12,11 +12,10 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Actuators;
-import org.firstinspires.ftc.teamcode.ShooterPIDFConfig;
 import org.firstinspires.ftc.teamcode.roadrunner.MecanumDrive;
 
 @Autonomous
-public class AutoLeftParkOnly extends LinearOpMode {
+public class AutoParkOnlyDelay extends LinearOpMode {
 
     //Include all of your actuators
     Actuators actuator = new Actuators();
@@ -33,7 +32,7 @@ public class AutoLeftParkOnly extends LinearOpMode {
         //TODO: Put your Odometry trajectory paths here!!!
         //Separate your paths by action (linearSlide movements, intake movements, servo movements, etc.)
         Action goPark = drive.actionBuilder(new Pose2d(-60, -11.5, Math.toRadians(0) ))
-                .strafeToLinearHeading(new Vector2d(-48, -11), Math.toRadians(0))
+                .strafeToLinearHeading(new Vector2d(-24, -11), Math.toRadians(0))
 
                 .build();
 
@@ -48,6 +47,7 @@ public class AutoLeftParkOnly extends LinearOpMode {
 
         if (opModeIsActive() && !isStopRequested()) {
             //Just go park
+            sleep(18000);
             Actions.runBlocking(new SequentialAction(goPark));
         }
     }

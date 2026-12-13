@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.ShooterPIDFConfig;
 import org.firstinspires.ftc.teamcode.roadrunner.MecanumDrive;
 
 @Autonomous
-public class AutoBestRight extends LinearOpMode {
+public class AutoSaveRight extends LinearOpMode {
 
     //Include all of your actuators
     Actuators actuator = new Actuators();
@@ -51,9 +51,9 @@ public class AutoBestRight extends LinearOpMode {
                 .build();
 
         //TODO: Your trajectory 3 starting pose must match where the end of your trajectory 2 should be
-        Action goToPark = drive.actionBuilder(new Pose2d(-60, -30, Math.toRadians(0)))
-                .strafeToLinearHeading(new Vector2d(-47, -54), Math.toRadians(0))
-                .strafeToLinearHeading(new Vector2d(-30, -60), Math.toRadians(0))
+        Action goToPark = drive.actionBuilder(new Pose2d(-60, -87, Math.toRadians(0)))
+//                .strafeToLinearHeading(new Vector2d(-47, -54), Math.toRadians(0))
+                .strafeToLinearHeading(new Vector2d(-30, -80), Math.toRadians(0))
                 .build();
 
         //Create more trajectories as needed
@@ -97,30 +97,33 @@ public class AutoBestRight extends LinearOpMode {
                 actuator.intake(1);
 
                 Actions.runBlocking(new SequentialAction(intakeBalls));
+                actuator.rampServo(-1);
+                sleep(2000);
                 actuator.intake(0);
-
-                Actions.runBlocking(new SequentialAction(goToShoot));
-
-
-                actuator.intake(0);
-                actuator.activeShooter(ShooterPIDFConfig.TARGET_VELOCITY);
-
-                sleep(1500);
-
-                // Feed the four preloaded balls individually.
-                for (int ball = 0; ball < 4 && opModeIsActive(); ball++) {
-
-                    actuator.rampServo(-1);
-                    actuator.intake(1);
-                    sleep(200);
-                    actuator.intake(0);
-
-                    // Allow the flywheels to recover before the next ball.
-                    sleep(600);
-                }
                 actuator.rampServo(0);
-                actuator.intake(0);
-                actuator.activeShooter(0);
+
+//                Actions.runBlocking(new SequentialAction(goToShoot));
+
+
+//                actuator.intake();
+//                actuator.rampServo(-1);
+//                sleep(1500);
+
+//
+//                // Feed the four preloaded balls individually.
+//                for (int ball = 0; ball < 4 && opModeIsActive(); ball++) {
+//
+//                    actuator.rampServo(-1);
+//                    actuator.intake(1);
+//                    sleep(200);
+//                    actuator.intake(0);
+//
+//                    // Allow the flywheels to recover before the next ball.
+//                    sleep(600);
+//                }
+//                actuator.rampServo(0);
+//                actuator.intake(0);
+//                actuator.activeShooter(0);
                 Actions.runBlocking(new SequentialAction(goToPark));
 
             } finally {

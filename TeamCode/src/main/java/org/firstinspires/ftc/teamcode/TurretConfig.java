@@ -13,7 +13,7 @@ public class TurretConfig {
     public static volatile double MIN_ANGLE = -50;
     public static volatile double MAX_ANGLE = 50;
     public static volatile double AIM_OFFSET = 5.0; //adjust this as needed
-    public static volatile double ANGLE_TOLERANCE = 1.5;
+    public static volatile double ANGLE_TOLERANCE = 1;
     // Velocity command in ticks/sec per degree of position error.
     public static volatile double KP = 60;
     public static volatile double MAX_VELOCITY = 900;

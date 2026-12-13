@@ -1,4 +1,11 @@
 package org.firstinspires.ftc.teamcode.autonomous;
 
-public class AutoRedRight {
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+@Autonomous
+public class AutoRedRight extends AutoBestRight{
+
+    protected boolean isRedAlliance() {
+        return true;
+    }
 }

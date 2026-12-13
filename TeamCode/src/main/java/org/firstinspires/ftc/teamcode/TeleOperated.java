@@ -206,7 +206,7 @@ public abstract class TeleOperated extends LinearOpMode {
     public void activeShooter() {
         // Both motors drive the same flywheel system. Use shared gains and target.
         actuator.updateShooterPIDF();
-        double targetVelocity = gamepad2.y ? ShooterPIDFConfig.TARGET_VELOCITY : 0;
+        double targetVelocity = (gamepad2.y) ? ShooterPIDFConfig.TARGET_VELOCITY : 0;
         actuator.activeShooter(targetVelocity);
 
         // Read each encoder and motor current separately. Similar speeds alone
@@ -247,6 +247,8 @@ public abstract class TeleOperated extends LinearOpMode {
         telemetry.addData("Motor 2 Current (A)", current2);
         telemetry.addData("LIVE DASHBOARD TARGET", ShooterPIDFConfig.TARGET_VELOCITY);
         telemetry.addData("Shooter Ready", shooterReady);
+
+
     }
 
 

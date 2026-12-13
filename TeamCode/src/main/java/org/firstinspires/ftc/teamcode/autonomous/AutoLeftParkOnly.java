@@ -34,7 +34,7 @@ public class AutoLeftParkOnly extends LinearOpMode {
         //Separate your paths by action (linearSlide movements, intake movements, servo movements, etc.)
         Action goPark = drive.actionBuilder(new Pose2d(-60, -11.5, Math.toRadians(0) ))
                 .strafeToLinearHeading(new Vector2d(-48, -11), Math.toRadians(0))
-                .strafeToLinearHeading(new Vector2d(-47, -54), Math.toRadians(0))
+
                 .build();
 
         //Create more trajectories as needed
