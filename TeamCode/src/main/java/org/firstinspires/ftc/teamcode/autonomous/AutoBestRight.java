@@ -12,6 +12,7 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Actuators;
 import org.firstinspires.ftc.teamcode.ShooterPIDFConfig;
@@ -38,6 +39,9 @@ public class AutoBestRight extends LinearOpMode {
     //Include all of your actuators
     Actuators actuator = new Actuators();
     int times = 0;
+    // Set false for blue alliance; right-side start does not determine alliance.
+    private static final boolean RED_ALLIANCE = true;
+    private static final double HIVE_CHECK_MS = 500;
 
 //    public AutoBestRight() {
 //    }
@@ -90,11 +94,13 @@ public class AutoBestRight extends LinearOpMode {
 
         //Create more trajectories as needed
 
-        while (!isStarted() && !isStopRequested()) {
-            //include all of your hardware configurations
-            actuator.init(hardwareMap);
-        }
+        // Initialize once; repeated actuator.init() would reconfigure the camera.
+        actuator.limelight.pipelineSwitch(TurretConfig.PIPELINE_INDEX);
+        actuator.limelight.start();
+        telemetry.addData("Hive detection alliance", RED_ALLIANCE ? "RED" : "BLUE");
+        telemetry.update();
 
+        try {
         waitForStart();
 
         if (opModeIsActive() && !isStopRequested()) {
@@ -110,7 +116,7 @@ public class AutoBestRight extends LinearOpMode {
 
 
                 // Feed the four preloaded balls individually.
-                while (times < 8) {
+                while (times < 8 && opModeIsActive()) {
                     if (actuator.activeShooter.getVelocity() >= ShooterPIDFConfig.TARGET_VELOCITY) {
                         times++;
                         actuator.rampServo(1);
@@ -135,20 +141,10 @@ public class AutoBestRight extends LinearOpMode {
                 sleep(500);
                 actuator.intake(0);
 
-//                LLResultTypes.FiducialResult selected = null;
-//                LLResult result = actuator.limelight.getLatestResult();
-//                if (result != null && result.isValid()
-//                        && result.getStaleness() <= Math.min(250, TurretConfig.MAX_RESULT_AGE_MS)) {
-//                    for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-//                        int id = tag.getFiducialId();
-//                        if (id < minTagId || id > maxTagId || !Double.isFinite(tag.getTargetXDegrees())) continue;
-//                        // Retain the previous target while visible; otherwise choose nearest center.
-//
-//                        if (selected == null || Math.abs(tag.getTargetXDegrees())
-//                                < Math.abs(selected.getTargetXDegrees())) selected = tag;
-//                    }
-//                }
-                Actions.runBlocking(new SequentialAction(goToShootTip));
+                // Check the hive after ground pickup, before choosing the shooting path.
+                boolean tipped = isHiveTipped();
+                if (!opModeIsActive()) return;
+                Actions.runBlocking(tipped ? goToShootTip : goToShootNoTip);
 
 
                 actuator.intake(0);
@@ -157,7 +153,7 @@ public class AutoBestRight extends LinearOpMode {
 
                 // Feed the four preloaded balls individually.
 
-                while (times < 8) {
+                while (times < 8 && opModeIsActive()) {
                     if (actuator.activeShooter.getVelocity() >= ShooterPIDFConfig.TARGET_VELOCITY) {
                         times++;
                         actuator.rampServo(-1);
@@ -178,9 +174,41 @@ public class AutoBestRight extends LinearOpMode {
                 actuator.rampServo(0);
                 actuator.intake(0);
                 actuator.activeShooter(0);
-                Actions.runBlocking(new SequentialAction(goToPark));
+                if (opModeIsActive()) Actions.runBlocking(new SequentialAction(goToPark));
             }
 
         }
+        } finally {
+            actuator.limelight.stop();
+        }
+    }
+
+    /** A fresh matching tag indicates a tipped hive; no detection defaults to no-tip. */
+    private boolean isHiveTipped() {
+        int minId = RED_ALLIANCE ? 34 : 42;
+        int maxId = RED_ALLIANCE ? 37 : 45;
+        ElapsedTime timer = new ElapsedTime();
+        boolean sawValidFrame = false;
+        while (opModeIsActive() && timer.milliseconds() < HIVE_CHECK_MS) {
+            LLResult result = actuator.limelight.getLatestResult();
+            if (result != null && result.isValid() && result.getStaleness() <= 150) {
+                sawValidFrame = true;
+                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                    int id = tag.getFiducialId();
+                    if (id >= minId && id <= maxId) {
+                        telemetry.addData("Hive", "TIPPED");
+                        telemetry.addData("Hive Tag", id);
+                        telemetry.addData("Selected path", "goToShootTip");
+                        telemetry.update();
+                        return true;
+                    }
+                }
+            }
+            sleep(20);
+        }
+        telemetry.addData("Hive", sawValidFrame ? "NO TIP TAG DETECTED" : "NO VALID CAMERA RESULT");
+        telemetry.addData("Selected path", "goToShootNoTip");
+        telemetry.update();
+        return false;
     }
 }
