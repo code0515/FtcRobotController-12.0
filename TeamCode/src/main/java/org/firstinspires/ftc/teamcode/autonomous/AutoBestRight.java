@@ -73,14 +73,18 @@ public class AutoBestRight extends LinearOpMode {
                 .strafeToLinearHeading(new Vector2d(60, -87), Math.toRadians(0))
 
                 .build();
+        Action cameraCheck = drive.actionBuilder(new Pose2d(50, -87, Math.toRadians(0)))
+                .strafeToLinearHeading(new Vector2d(50, -15), Math.toRadians(180))
 
-        Action goToShootNoTip = drive.actionBuilder(new Pose2d(60, -87, Math.toRadians(0)))
+                .build();
+
+        Action goToShootNoTip = drive.actionBuilder(new Pose2d(50, -15, Math.toRadians(180)))
 
                 .strafeToLinearHeading(new Vector2d(60, -30), Math.toRadians(0))
                 .strafeToLinearHeading(new Vector2d(-60, -30), Math.toRadians(0))//shooting position
                 .build();
 
-        Action goToShootTip = drive.actionBuilder(new Pose2d(60, -87, Math.toRadians(0)))
+        Action goToShootTip = drive.actionBuilder(new Pose2d(50, -15, Math.toRadians(180)))
 
                 .strafeToLinearHeading(new Vector2d(60, -30), Math.toRadians(0))
                 .strafeToLinearHeading(new Vector2d(-60, -30), Math.toRadians(0))//shooting position
@@ -140,7 +144,7 @@ public class AutoBestRight extends LinearOpMode {
                 Actions.runBlocking(new SequentialAction(intakeBalls));
                 sleep(500);
                 actuator.intake(0);
-
+                Actions.runBlocking(new SequentialAction(cameraCheck));
                 // Check the hive after ground pickup, before choosing the shooting path.
                 boolean tipped = isHiveTipped();
                 if (!opModeIsActive()) return;
